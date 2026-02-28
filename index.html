@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component Playground</title>
+  <style>
+    /* ── Design tokens ─────────────────────────────────── */
+    :root {
+      --gray-50:  #fafafa;
+      --gray-100: #f5f5f5;
+      --gray-200: #e5e5e5;
+      --gray-300: #d4d4d4;
+      --gray-400: #a3a3a3;
+      --gray-500: #737373;
+      --gray-600: #525252;
+      --gray-700: #404040;
+      --gray-800: #262626;
+      --gray-900: #171717;
+
+      --accent:       #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-light: #eef2ff;
+
+      --error:        #ef4444;
+      --error-hover:  #dc2626;
+      --error-light:  #fef2f2;
+      --error-border: #fca5a5;
+
+      --success:        #22c55e;
+      --success-light:  #f0fdf4;
+      --success-border: #86efac;
+
+      --radius:    8px;
+      --radius-sm: 4px;
+      --shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--gray-100);
+      color: var(--gray-900);
+      min-height: 100vh;
+      padding: 56px 24px 80px;
+    }
+
+    /* ── Layout ────────────────────────────────────────── */
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .page-header { border-bottom: 1px solid var(--gray-200); padding-bottom: 24px; }
+    .page-header h1 { font-size: 22px; font-weight: 600; letter-spacing: -.3px; }
+    .page-header p  { margin-top: 6px; font-size: 14px; color: var(--gray-500); }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 20px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-header h2 { font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+    .card-header p  { font-size: 13px; color: var(--gray-500); }
+
+    .divider { height: 1px; background: var(--gray-100); margin: 0 24px; }
+
+    .states-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1px;
+      background: var(--gray-100);
+    }
+
+    .state-cell {
+      background: #fff;
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .state-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--gray-400);
+    }
+
+    .interactive-section {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .interactive-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-500);
+      letter-spacing: .3px;
+    }
+
+    .interactive-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Button component ──────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      height: 36px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      transition: background .15s, box-shadow .15s, opacity .15s, transform .1s;
+      white-space: nowrap;
+      outline: none;
+      user-select: none;
+    }
+
+    /* Primary variant */
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(99,102,241,.2);
+    }
+    .btn-primary:hover:not(:disabled):not(.btn-loading) {
+      background: var(--accent-hover);
+      box-shadow: 0 2px 6px rgba(99,102,241,.35);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled):not(.btn-loading) {
+      transform: translateY(0);
+    }
+    .btn-primary:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-light), 0 0 0 5px var(--accent);
+    }
+
+    /* Ghost variant (for demo panel) */
+    .btn-ghost {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--gray-200);
+    }
+
+    /* States */
+    .btn:disabled,
+    .btn-disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-hover-demo {
+      background: var(--accent-hover);
+      box-shadow: 0 2px 6px rgba(99,102,241,.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-loading {
+      cursor: wait;
+      opacity: .85;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Input component ───────────────────────────────── */
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .input-field {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--gray-900);
+      background: #fff;
+      border: 1.5px solid var(--gray-300);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .input-field::placeholder { color: var(--gray-400); }
+
+    /* Empty (default) */
+    .input-field:hover:not(:focus):not(.input-error):not(.input-success) {
+      border-color: var(--gray-400);
+    }
+
+    /* Focused */
+    .input-field:focus,
+    .input-focused {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    /* Error */
+    .input-error {
+      border-color: var(--error) !important;
+      background: var(--error-light);
+      box-shadow: 0 0 0 3px rgba(239,68,68,.1);
+    }
+
+    /* Success */
+    .input-success {
+      border-color: var(--success) !important;
+      background: var(--success-light);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+    }
+
+    .input-hint {
+      font-size: 12px;
+      margin-top: -2px;
+    }
+    .input-hint.error   { color: var(--error); }
+    .input-hint.success { color: #16a34a; }
+
+    /* Icon suffix inside input wrapper */
+    .input-suffix-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .input-suffix-wrap .input-field { padding-right: 36px; }
+    .input-suffix-icon {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* ── State preview cells (inputs) ─────────────────── */
+    .state-cell .input-wrap { min-width: 0; }
+
+    /* ── Token strip at top ────────────────────────────── */
+    .token-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      flex-wrap: wrap;
+    }
+
+    .token-swatch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0,0,0,.06);
+      flex-shrink: 0;
+    }
+
+    .token-sep { color: var(--gray-300); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="page-header">
+      <h1>Component Playground</h1>
+      <p>Vanilla HTML · CSS · JS &nbsp;·&nbsp; No frameworks</p>
+    </header>
+
+    <!-- Design tokens quick ref -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Design Tokens</h2>
+        <p>Neutral grays + single accent</p>
+      </div>
+      <div class="token-strip" style="margin-top:16px;">
+        <div class="token-swatch">
+          <div class="swatch" style="background:#fafafa;"></div> gray-50
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#e5e5e5;"></div> gray-200
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#a3a3a3;"></div> gray-400
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#525252;"></div> gray-600
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#171717;"></div> gray-900
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#6366f1;"></div> accent
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#ef4444;"></div> error
+        </div>
+        <span class="token-sep">·</span>
+        <div class="token-swatch">
+          <div class="swatch" style="background:#22c55e;"></div> success
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Button ───────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Button</h2>
+        <p>Primary action button with four states</p>
+      </div>
+
+      <!-- Static state grid -->
+      <div class="states-grid" style="margin-top:20px;">
+        <div class="state-cell">
+          <span class="state-label">Default</span>
+          <button class="btn btn-primary">Save changes</button>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Hover</span>
+          <button class="btn btn-primary btn-hover-demo" tabindex="-1">Save changes</button>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Loading</span>
+          <button class="btn btn-primary btn-loading" tabindex="-1">
+            <span class="spinner"></span>
+            Saving…
+          </button>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Disabled</span>
+          <button class="btn btn-primary" disabled>Save changes</button>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;"></div>
+
+      <!-- Interactive -->
+      <div class="interactive-section">
+        <span class="interactive-label">Interactive demo</span>
+        <div class="interactive-row">
+          <button class="btn btn-primary" id="demoBtn" onclick="handleSave()">Save changes</button>
+          <button class="btn btn-ghost" onclick="resetBtn()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Text Input ────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Text Input</h2>
+        <p>Text field with four states</p>
+      </div>
+
+      <!-- Static state grid -->
+      <div class="states-grid" style="margin-top:20px;">
+        <div class="state-cell">
+          <span class="state-label">Empty</span>
+          <div class="input-wrap">
+            <label class="input-label">Email</label>
+            <input class="input-field" type="text" placeholder="you@example.com" tabindex="-1" readonly>
+          </div>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Focused</span>
+          <div class="input-wrap">
+            <label class="input-label">Email</label>
+            <input class="input-field input-focused" type="text" placeholder="you@example.com" tabindex="-1" readonly>
+          </div>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Error</span>
+          <div class="input-wrap">
+            <label class="input-label">Email</label>
+            <div class="input-suffix-wrap">
+              <input class="input-field input-error" type="text" value="notanemail" tabindex="-1" readonly>
+              <span class="input-suffix-icon">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="7" stroke="#ef4444" stroke-width="1.5"/>
+                  <path d="M8 4.5v4" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="8" cy="11" r=".75" fill="#ef4444"/>
+                </svg>
+              </span>
+            </div>
+            <span class="input-hint error">Enter a valid email address</span>
+          </div>
+        </div>
+        <div class="state-cell">
+          <span class="state-label">Success</span>
+          <div class="input-wrap">
+            <label class="input-label">Email</label>
+            <div class="input-suffix-wrap">
+              <input class="input-field input-success" type="text" value="me@example.com" tabindex="-1" readonly>
+              <span class="input-suffix-icon">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="7" stroke="#22c55e" stroke-width="1.5"/>
+                  <path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <span class="input-hint success">Looks good!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:0;"></div>
+
+      <!-- Interactive -->
+      <div class="interactive-section">
+        <span class="interactive-label">Interactive demo — type an email address</span>
+        <div class="input-wrap" style="max-width: 320px;">
+          <label class="input-label" for="liveInput">Email</label>
+          <div class="input-suffix-wrap">
+            <input
+              class="input-field"
+              id="liveInput"
+              type="text"
+              placeholder="you@example.com"
+              oninput="validateEmail(this)"
+              onfocus="this.dataset.touched='true'"
+            >
+            <span class="input-suffix-icon" id="liveIcon" style="display:none;"></span>
+          </div>
+          <span class="input-hint" id="liveHint" style="display:none;"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ── Button demo ───────────────────────────────────── */
+    function handleSave() {
+      const btn = document.getElementById('demoBtn');
+      if (btn.classList.contains('btn-loading') || btn.disabled) return;
+
+      // Loading state
+      btn.classList.add('btn-loading');
+      btn.innerHTML = '<span class="spinner"></span> Saving…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        // Success flash
+        btn.classList.remove('btn-loading');
+        btn.style.background = 'var(--success)';
+        btn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0">
+            <path d="M3 8l3.5 3.5 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Saved!
+        `;
+        btn.disabled = false;
+
+        setTimeout(() => {
+          btn.style.background = '';
+          btn.innerHTML = 'Save changes';
+        }, 2000);
+      }, 1800);
+    }
+
+    function resetBtn() {
+      const btn = document.getElementById('demoBtn');
+      btn.classList.remove('btn-loading');
+      btn.style.background = '';
+      btn.innerHTML = 'Save changes';
+      btn.disabled = false;
+    }
+
+    /* ── Input demo ────────────────────────────────────── */
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const errorIcon = `
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="#ef4444" stroke-width="1.5"/>
+        <path d="M8 4.5v4" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="8" cy="11" r=".75" fill="#ef4444"/>
+      </svg>`;
+
+    const successIcon = `
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="#22c55e" stroke-width="1.5"/>
+        <path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    function validateEmail(input) {
+      if (!input.dataset.touched) return;
+      const hint = document.getElementById('liveHint');
+      const icon = document.getElementById('liveIcon');
+      const val  = input.value.trim();
+
+      input.classList.remove('input-error', 'input-success');
+      hint.className = 'input-hint';
+      hint.style.display = 'none';
+      icon.style.display = 'none';
+
+      if (val === '') return;
+
+      if (EMAIL_RE.test(val)) {
+        input.classList.add('input-success');
+        icon.innerHTML = successIcon;
+        icon.style.display = '';
+        hint.textContent = 'Looks good!';
+        hint.classList.add('success');
+        hint.style.display = '';
+      } else {
+        input.classList.add('input-error');
+        icon.innerHTML = errorIcon;
+        icon.style.display = '';
+        hint.textContent = 'Enter a valid email address';
+        hint.classList.add('error');
+        hint.style.display = '';
+      }
+    }
+  </script>
+</body>
+</html>
